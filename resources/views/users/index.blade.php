@@ -55,9 +55,13 @@
         </form>
 
         <hr>
-      
-          
-        <div class="table-responsive">
+
+        @php
+            $initials = fn ($name) => collect(preg_split('/\s+/', trim($name ?? '')))->filter()->take(2)->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->implode('');
+        @endphp
+
+        {{-- Desktop: table --}}
+        <div class="table-responsive d-none d-lg-block">
             <table id="fixed-header" class="display table nowrap table-striped table-hover" style="width:100%">
             <thead>
                 <tr>
@@ -125,6 +129,47 @@
 
                 </tbody>
             </table>
+        </div>
+
+        {{-- Phone: one card per user --}}
+        <div class="rg-list d-lg-none">
+            @foreach($users as $user)
+                <div class="rg-mcard">
+                    <div class="rg-mcard__top">
+                        <span class="rg-avatar" aria-hidden="true">{{ $initials($user->name) }}</span>
+                        <span class="rg-mcard__name">
+                            <strong>{{ $user->name }}</strong>
+                            <small>{{ $user->username }}{{ $user->position ? ' · '.$user->position : '' }}</small>
+                        </span>
+                        @if ($user->status == 1)
+                            <span class="badge text-bg-success">Active</span>
+                        @elseif ($user->status == -1)
+                            <span class="badge text-bg-info">In-active</span>
+                        @else
+                            <span class="badge text-bg-danger">De-activated</span>
+                        @endif
+                    </div>
+                    <div class="small text-body-secondary">{{ $user->email }}</div>
+                    <div class="small text-body-secondary">{{ $user->mobile }}</div>
+                    <div class="small"><span class="text-body-secondary">Role:</span> {{ implode(", ", $user->getRoleNames()->toArray()) }}</div>
+                    @can('Manage Users')
+                        <div class="d-flex flex-wrap gap-2">
+                            <button class="btn btn-info btn-sm" data-name="{{$user->name}}"
+                                data-email="{{$user->email}}" data-id="{{$user->id}}" data-username="{{$user->username}}"
+                                data-job="{{$user->position}}"  data-mobile="{{$user->mobile}}"
+                                data-role-id="{{ optional($user->roles->first())->id }}"
+                                type="button" data-bs-toggle="modal" data-bs-target="#editUser">Edit</button>
+
+                            @if ($user->status == 1)
+                                <button class="btn btn-danger btn-sm" type="button" data-bs-toggle="modal" data-bs-target="#disableUser" data-id="{{$user->id}}" data-status="{{$user->status}}" data-name="{{$user->name}}">De Activate</button>
+                            @endif
+                            @if ($user->status == 0)
+                                <button class="btn btn-success btn-sm" type="button" data-bs-toggle="modal" data-bs-target="#disableUser" data-id="{{$user->id}}" data-status="{{$user->status}}" data-name="{{$user->name}}">Activate</button>
+                            @endif
+                        </div>
+                    @endcan
+                </div>
+            @endforeach
         </div>
 
     </div>

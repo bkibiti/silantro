@@ -101,7 +101,8 @@ Expense
                 </div>
             </form>
     <hr>
-            <div class="table-responsive">
+            {{-- Desktop: table --}}
+            <div class="table-responsive d-none d-lg-block">
                 <table id="fixed-header1" class="display table nowrap table-striped table-hover" style="width:100%">
 
                     <thead>
@@ -150,10 +151,43 @@ Expense
 
 
                     </tbody>
-            
-                </table>
-            
 
+                </table>
+
+
+            </div>
+
+            {{-- Phone: one card per expense --}}
+            <div class="rg-list d-lg-none">
+                @forelse ($Expenses as $x)
+                    <div class="rg-mcard">
+                        <div class="rg-mcard__top">
+                            <span class="rg-mcard__name">
+                                <strong>{{ $x->category->name }}</strong>
+                                <small>{{ date_format(new DateTime($x->created_at),'d M Y') }}</small>
+                            </span>
+                            <span class="fw-semibold">{{ number_format($x->amount,2) }}</span>
+                        </div>
+                        @if ($x->expense_description)
+                            <div class="small text-body-secondary">{{ $x->expense_description }}</div>
+                        @endif
+                        @can('Edit Expenses')
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-info btn-sm" data-expense_description="{{$x->expense_description}}"
+                                    data-id="{{$x->id}}"   data-date="{{$x->created_at}}"
+                                    data-amount="{{$x->amount}}"    data-expense_category="{{$x->expense_category_id}}"
+                                    type="button" data-bs-toggle="modal" data-bs-target="#edit">Edit</button>
+                                <button class="btn btn-outline-danger btn-sm" data-id="{{$x->id}}"
+                                    data-description="{{$x->expense_description}} ({{number_format($x->amount,2)}})"
+                                    type="button" data-bs-toggle="modal" data-bs-target="#delete-expense">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                        @endcan
+                    </div>
+                @empty
+                    <p class="rg-empty text-muted mb-0">No expenses recorded.</p>
+                @endforelse
             </div>
 
             <hr>

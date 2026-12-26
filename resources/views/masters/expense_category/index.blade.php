@@ -19,7 +19,8 @@
             </div>
             <div class="card-body">
 
-                        <div class="table-responsive">
+                        {{-- Desktop: table --}}
+                        <div class="table-responsive d-none d-lg-block">
                             <table id="fixed-header-1" class="display table nowrap table-striped table-hover"
                                    style="width:100%">
                                 <thead>
@@ -30,8 +31,8 @@
                                 </tr>
                                 </thead>
                                 <tbody>
-                                <tr>
-                                    @foreach($expense_categories as $category)
+                                @foreach($expense_categories as $category)
+                                    <tr>
                                         <td>{{$category->name}}</td>
                                         <td>{{ $category->is_property_cost ? 'Yes' : 'No' }}</td>
                                         <td>
@@ -56,10 +57,42 @@
                                                 </a>
                                             @endcan
                                         </td>
-                                </tr>
+                                    </tr>
                                 @endforeach
                                 </tbody>
                             </table>
+                </div>
+
+                {{-- Phone: one card per category --}}
+                <div class="rg-list d-lg-none">
+                    @foreach($expense_categories as $category)
+                        <div class="rg-mcard">
+                            <div class="rg-mcard__top">
+                                <span class="rg-mcard__name">
+                                    <strong>{{$category->name}}</strong>
+                                    <small>Property cost: {{ $category->is_property_cost ? 'Yes' : 'No' }}</small>
+                                </span>
+                            </div>
+                            @can('Manage Expense Categories')
+                                <div class="d-flex gap-2">
+                                    <button class="btn btn-sm btn-info"
+                                            data-id="{{$category->id}}"
+                                            data-name="{{$category->name}}"
+                                            data-property="{{ $category->is_property_cost ? 1 : 0 }}"
+                                            type="button"
+                                            data-bs-toggle="modal" data-bs-target="#edit">Edit
+                                    </button>
+                                    <button class="btn btn-sm btn-danger"
+                                            data-id="{{$category->id}}"
+                                            data-name="{{$category->name}}" type="button"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#delete">
+                                        Delete
+                                    </button>
+                                </div>
+                            @endcan
+                        </div>
+                    @endforeach
                 </div>
             </div>
         </div>

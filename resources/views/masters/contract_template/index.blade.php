@@ -16,7 +16,8 @@
             <h3 class="card-title">Contract Templates</h3>
         </div>
         <div class="card-body p-0">
-            <div class="table-responsive">
+            {{-- Desktop: table --}}
+            <div class="table-responsive d-none d-lg-block">
                 <table class="table table-striped table-hover mb-0">
                     <thead>
                         <tr>
@@ -37,6 +38,23 @@
                         @endforeach
                     </tbody>
                 </table>
+            </div>
+
+            {{-- Phone: one card per template --}}
+            <div class="rg-list d-lg-none">
+                @foreach ($templates as $template)
+                    <div class="rg-mcard">
+                        <div class="rg-mcard__top">
+                            <span class="rg-mcard__name">
+                                <strong>{{ $template->name() }}</strong>
+                                <small>{{ $template->updated_by ? $template->updated_at->timezone('Africa/Dar_es_Salaam')->format('j M Y H:i') : 'Original wording' }}</small>
+                            </span>
+                        </div>
+                        <div>
+                            <a href="{{ route('contract-templates.edit', $template->key) }}" class="btn btn-sm btn-info">Edit</a>
+                        </div>
+                    </div>
+                @endforeach
             </div>
         </div>
     </div>

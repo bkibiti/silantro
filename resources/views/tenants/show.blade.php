@@ -106,7 +106,11 @@
             <h3 class="card-title">Payment history</h3>
         </div>
         <div class="card-body p-0">
-            <div class="table-responsive">
+            @php
+                $initials = fn ($name) => collect(preg_split('/\s+/', trim($name ?? '')))->filter()->take(2)->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->implode('');
+            @endphp
+            {{-- Desktop: table --}}
+            <div class="table-responsive d-none d-lg-block">
                 <table class="table table-sm table-hover mb-0">
                     <thead>
                         <tr>
@@ -148,6 +152,40 @@
                         @endforelse
                     </tbody>
                 </table>
+            </div>
+
+            {{-- Phone: one card per payment --}}
+            <div class="rg-list d-lg-none">
+                @forelse ($payments as $payment)
+                    <div class="rg-mcard">
+                        <div class="rg-mcard__top">
+                            <span class="rg-avatar" aria-hidden="true">{{ $initials($tenant->name) }}</span>
+                            <span class="rg-mcard__name">
+                                <strong>{{ $payment->house?->name ?? '—' }}</strong>
+                                <small>{{ $payment->paid_on->format('j M Y') }}{{ $payment->reference ? ' · '.$payment->reference : '' }}</small>
+                            </span>
+                            <span class="fw-semibold">{{ formatAmount($payment->amount) }}</span>
+                        </div>
+                        @can('Manage Payments')
+                            <div class="d-flex gap-2">
+                                <button type="button" class="btn btn-info btn-sm" data-bs-toggle="modal" data-bs-target="#edit-payment"
+                                    data-action="{{ route('payments.update', $payment) }}"
+                                    data-house-id="{{ $payment->house_id }}"
+                                    data-amount="{{ $payment->amount }}" data-months-covered="{{ $payment->months_covered }}"
+                                    data-paid-on="{{ $payment->paid_on->toDateString() }}"
+                                    data-reference="{{ $payment->reference }}" data-notes="{{ $payment->notes }}">Edit</button>
+                                <form method="POST" action="{{ route('payments.destroy', $payment) }}"
+                                    onsubmit="return confirm('Delete this payment of TZS {{ formatAmount($payment->amount) }}? The house\'s rent-paid-until date will be recalculated.');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </div>
+                        @endcan
+                    </div>
+                @empty
+                    <p class="rg-empty text-muted mb-0">No payments recorded yet.</p>
+                @endforelse
             </div>
         </div>
     </div>

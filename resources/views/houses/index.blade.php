@@ -24,7 +24,11 @@
             </div>
         </div>
         <div class="card-body p-0">
-            <div class="table-responsive">
+            @php
+                $initials = fn ($name) => collect(preg_split('/\s+/', trim($name ?? '')))->filter()->take(2)->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->implode('');
+            @endphp
+            {{-- Desktop: table --}}
+            <div class="table-responsive d-none d-lg-block">
                 <table id="fixed-header" class="display table nowrap table-striped table-hover" style="width:100%">
                     <thead>
                         <tr>
@@ -115,6 +119,82 @@
                         @endforelse
                     </tbody>
                 </table>
+            </div>
+
+            {{-- Phone: one card per house --}}
+            <div class="rg-list d-lg-none">
+                @forelse ($houses as $house)
+                    <div class="rg-mcard">
+                        <div class="rg-mcard__top">
+                            <span class="rg-avatar" aria-hidden="true">{{ $initials($house->tenant->name ?? $house->name) }}</span>
+                            <span class="rg-mcard__name">
+                                <strong>{{ $house->name }}</strong>
+                                <small>{{ $house->tenant->name ?? 'Vacant' }}</small>
+                            </span>
+                            @if (! $house->tenant_id)
+                                <span class="badge text-bg-secondary">Vacant</span>
+                            @elseif ($house->monthsOverdue() > 0)
+                                <span class="badge text-bg-danger">Overdue</span>
+                            @else
+                                <span class="badge text-bg-success">Occupied</span>
+                            @endif
+                        </div>
+                        <div class="d-flex justify-content-between small">
+                            <span class="text-body-secondary">Monthly rent</span>
+                            <span class="fw-semibold">{{ formatAmount($house->effectiveMonthlyRent()) }}</span>
+                        </div>
+                        @if ($house->currentContract)
+                            <div class="d-flex justify-content-between small">
+                                <span class="text-body-secondary">Contract</span>
+                                <a href="{{ route('contracts.pdf', $house->currentContract) }}" target="_blank">{{ $house->currentContract->contractNumber() }}</a>
+                            </div>
+                        @endif
+                        <div class="d-flex justify-content-between small">
+                            <span class="text-body-secondary">Rent paid until</span>
+                            @if ($house->tenant_id && $house->monthsOverdue() > 0)
+                                <span class="text-danger fw-semibold">{{ formatAmount($house->amountOwed()) }} owed</span>
+                            @else
+                                <span>{{ optional($house->rent_paid_until)->format('j M Y') ?? '—' }}</span>
+                            @endif
+                        </div>
+                        @can('Manage Houses')
+                            <div class="d-flex flex-wrap gap-2">
+                                <button type="button" class="btn btn-info btn-sm" data-bs-toggle="modal" data-bs-target="#house-modal"
+                                    data-action="{{ route('houses.update', $house) }}" data-method="PUT" data-title="Edit house"
+                                    data-name="{{ $house->name }}" data-monthly-rent="{{ $house->monthly_rent }}" data-notes="{{ $house->notes }}">
+                                    Edit
+                                </button>
+                                @if ($house->tenant_id)
+                                    <button type="button" class="btn btn-outline-info btn-sm" data-bs-toggle="modal" data-bs-target="#renew-contract-modal"
+                                        data-action="{{ route('houses.renew-contract', $house) }}"
+                                        data-monthly-rent="{{ $house->effectiveMonthlyRent() }}">
+                                        Renew / change rent
+                                    </button>
+                                    <form method="POST" action="{{ route('houses.vacate') }}" class="d-inline"
+                                        onsubmit="return confirm('Mark {{ addslashes($house->name) }} vacant? Its rent clock will be cleared.');">
+                                        @csrf
+                                        <input type="hidden" name="id" value="{{ $house->id }}">
+                                        <button type="submit" class="btn btn-outline-warning btn-sm">Vacate</button>
+                                    </form>
+                                @else
+                                    <button type="button" class="btn btn-outline-success btn-sm" data-bs-toggle="modal" data-bs-target="#assign-tenant-modal"
+                                        data-action="{{ route('houses.assign-tenant', $house) }}" data-monthly-rent="{{ $house->monthly_rent }}">
+                                        Assign tenant
+                                    </button>
+                                @endif
+                                <form method="POST" action="{{ route('houses.destroy') }}" class="d-inline"
+                                    onsubmit="return confirm('Delete house {{ addslashes($house->name) }}?');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <input type="hidden" name="id" value="{{ $house->id }}">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </div>
+                        @endcan
+                    </div>
+                @empty
+                    <p class="rg-empty text-muted mb-0">No houses yet.</p>
+                @endforelse
             </div>
         </div>
     </div>

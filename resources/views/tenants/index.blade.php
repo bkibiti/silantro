@@ -24,6 +24,9 @@
         </div>
 
         <div class="card-body">
+            @php
+                $initials = fn ($name) => collect(preg_split('/\s+/', trim($name ?? '')))->filter()->take(2)->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->implode('');
+            @endphp
             <div class="btn-group mb-3" role="group">
                 <a href="{{ route('tenants.index', ['status' => 'active']) }}" class="btn btn-sm {{ $status === 'active' ? 'btn-success' : 'btn-outline-success' }}">Active ({{ $counts['active'] }})</a>
                 <a href="{{ route('tenants.index', ['status' => 'vacated']) }}" class="btn btn-sm {{ $status === 'vacated' ? 'btn-secondary' : 'btn-outline-secondary' }}">Vacated ({{ $counts['vacated'] }})</a>
@@ -31,7 +34,8 @@
                 <a href="{{ route('tenants.index', ['status' => 'all']) }}" class="btn btn-sm {{ $status === 'all' ? 'btn-dark' : 'btn-outline-dark' }}">All ({{ $counts['all'] }})</a>
             </div>
 
-            <div class="table-responsive">
+            {{-- Desktop: table --}}
+            <div class="table-responsive d-none d-lg-block">
                 <table id="fixed-header" class="display table nowrap table-striped table-hover" style="width:100%">
                     <thead>
                         <tr>
@@ -39,6 +43,7 @@
                             <th>Mobile</th>
                             <th>House</th>
                             <th>Rent paid until</th>
+                            <th>Due / Overdue</th>
                             <th></th>
                         </tr>
                     </thead>
@@ -75,6 +80,22 @@
                                         &mdash;
                                     @endforelse
                                 </td>
+                                <td>
+                                    @forelse ($t->houses as $house)
+                                        @php $days = $house->daysUntilDue(); @endphp
+                                        <div>
+                                            @if ($days === null)
+                                                <span class="text-body-secondary">&mdash;</span>
+                                            @elseif ($days < 0)
+                                                <span class="badge text-bg-danger">{{ trans_choice(':count month|:count months', $house->monthsOverdue()) }} ({{ abs($days) }} days) overdue</span>
+                                            @else
+                                                <span class="badge text-bg-success">due in {{ $days }} {{ Str::plural('day', $days) }}</span>
+                                            @endif
+                                        </div>
+                                    @empty
+                                        &mdash;
+                                    @endforelse
+                                </td>
                                 <td style="white-space: nowrap">
                                     <a href="{{ route('tenants.show', $t) }}" class="btn btn-info btn-sm">View</a>
                                     @can('Manage Tenants')
@@ -85,10 +106,55 @@
                                 </td>
                             </tr>
                         @empty
-                            <tr><td colspan="5" class="text-muted p-3">No tenants match this filter.</td></tr>
+                            <tr><td colspan="6" class="text-muted p-3">No tenants match this filter.</td></tr>
                         @endforelse
                     </tbody>
                 </table>
+            </div>
+
+            {{-- Phone: one card per tenant --}}
+            <div class="rg-list d-lg-none">
+                @forelse ($tenants as $t)
+                    <div class="rg-mcard">
+                        <div class="rg-mcard__top">
+                            <span class="rg-avatar" aria-hidden="true">{{ $initials($t->name) }}</span>
+                            <span class="rg-mcard__name">
+                                <strong>{{ $t->name }}</strong>
+                                <small>
+                                    {{ $t->phone }}
+                                    @if ($t->sms_to && $t->sms_to !== 'main')
+                                        &middot; SMS: {{ $t->sms_to === 'both' ? 'both numbers' : 'second number' }}
+                                    @endif
+                                </small>
+                            </span>
+                        </div>
+                        @forelse ($t->houses as $house)
+                            @php $days = $house->daysUntilDue(); @endphp
+                            <div class="d-flex justify-content-between align-items-center gap-2{{ $loop->last ? '' : ' pb-2 border-bottom' }}">
+                                <span>{{ $house->name }}</span>
+                                @if ($days === null)
+                                    <span class="text-body-secondary small">&mdash;</span>
+                                @elseif ($days < 0)
+                                    <span class="badge text-bg-danger">{{ trans_choice(':count month|:count months', $house->monthsOverdue()) }} overdue</span>
+                                @else
+                                    <span class="badge text-bg-success">due in {{ $days }} {{ Str::plural('day', $days) }}</span>
+                                @endif
+                            </div>
+                        @empty
+                            <span class="text-body-secondary small">No house assigned</span>
+                        @endforelse
+                        <div class="d-flex gap-2">
+                            <a href="{{ route('tenants.show', $t) }}" class="btn btn-info btn-sm">View</a>
+                            @can('Manage Tenants')
+                                <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#edit-tenant-{{ $t->id }}">
+                                    <i class="bi bi-pencil"></i> Edit
+                                </button>
+                            @endcan
+                        </div>
+                    </div>
+                @empty
+                    <p class="rg-empty text-muted mb-0">No tenants match this filter.</p>
+                @endforelse
             </div>
         </div>
     </div>

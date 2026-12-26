@@ -31,7 +31,8 @@
 
 
     <div class="card-body">
-        <div class="table-responsive">
+        {{-- Desktop: table --}}
+        <div class="table-responsive d-none d-lg-block">
             <table id="fixed-header" class="display table nowrap table-striped table-hover" style="width:100%">
             <thead>
                 <tr>
@@ -60,6 +61,26 @@
 
                 </tbody>
             </table>
+        </div>
+
+        {{-- Phone: one card per role --}}
+        <div class="rg-list d-lg-none">
+            @foreach($roles as $role)
+                <div class="rg-mcard">
+                    <div class="rg-mcard__top">
+                        <span class="rg-mcard__name">
+                            <strong>{{ $role->name }}</strong>
+                            @if ($role->description)
+                                <small>{{ $role->description }}</small>
+                            @endif
+                        </span>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <a href="{{route('roles.edit',$role->id)}}" class="btn btn-info btn-sm">Edit</a>
+                        <button class="btn btn-danger btn-sm" data-id="{{$role->id}}" data-name="{{$role->name}}" type="button" data-bs-toggle="modal" data-bs-target="#deleteModal">Delete</button>
+                    </div>
+                </div>
+            @endforeach
         </div>
 
     </div>

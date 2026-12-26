@@ -29,7 +29,8 @@
                 </div>
             </div>
             <div class="card-body">
-                        <div class="table-responsive">
+                        {{-- Desktop: table --}}
+                        <div class="table-responsive d-none d-lg-block">
                             <table id="reminder-tb" class="display table nowrap table-striped table-hover"style="width:100%">
                             <thead>
                                 <tr>
@@ -111,6 +112,64 @@
                                     @endforeach
                                         </tbody>
                                 </table>
+                            </div>
+
+                            {{-- Phone: one card per reminder --}}
+                            <div class="rg-list d-lg-none">
+                                @foreach($reminders as $r)
+                                    @php
+                                        $start_date = new DateTime(date("Y/m/d"));
+                                        $end_date = new DateTime($r->end_date);
+                                        $dd = date_diff($start_date, $end_date);
+                                    @endphp
+                                    <div class="rg-mcard">
+                                        <div class="rg-mcard__top">
+                                            <span class="rg-mcard__name">
+                                                <strong>{{ $r->name }}</strong>
+                                                <small>Due {{ date_format($end_date, 'd M Y') }}</small>
+                                            </span>
+                                            @if ($r->status == "On")
+                                                <span class="badge rounded-pill text-bg-success">{{ $r->status }}</span>
+                                            @else
+                                                <span class="badge rounded-pill text-bg-danger">{{ $r->status }}</span>
+                                            @endif
+                                        </div>
+                                        <div class="small text-body-secondary">
+                                            @if ($r->status == 'Off')
+                                                Complete
+                                            @elseif ($start_date > $end_date)
+                                                Overdue by {{ $dd->m }} months {{ $dd->d }} days
+                                            @else
+                                                {{ $dd->m }} months {{ $dd->d }} days left &middot; reminds {{ $r->days_to_remind }} days before
+                                            @endif
+                                        </div>
+                                        @if(Auth::user()->can('Edit Reminders') || Auth::user()->can('Delete Reminders'))
+                                            <div class="d-flex gap-2">
+                                                @can('Edit Reminders')
+                                                    <button class="btn btn-sm btn-info"
+                                                            data-id="{{$r->id}}"
+                                                            data-name="{{$r->name}}"
+                                                            data-start_date="{{$r->start_date}}"
+                                                            data-end_date="{{$r->end_date}}"
+                                                            data-days_to_remind="{{$r->days_to_remind}}"
+                                                            data-status="{{$r->status}}"
+                                                            type="button"
+                                                            data-bs-toggle="modal" data-bs-target="#edit">Edit
+                                                    </button>
+                                                @endcan
+                                                @can('Delete Reminders')
+                                                    <button class="btn btn-sm btn-danger"
+                                                        data-id="{{$r->id}}"
+                                                        data-name="{{$r->name}}"
+                                                        type="button"
+                                                        data-bs-toggle="modal"
+                                                        data-bs-target="#delete">Delete
+                                                    </button>
+                                                @endcan
+                                            </div>
+                                        @endif
+                                    </div>
+                                @endforeach
                             </div>
                     </div>
             </div>

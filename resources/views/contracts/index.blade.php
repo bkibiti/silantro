@@ -24,7 +24,8 @@
             </div>
         </div>
         <div class="card-body p-0">
-            <div class="table-responsive">
+            {{-- Desktop: table --}}
+            <div class="table-responsive d-none d-lg-block">
                 <table id="fixed-header" class="display table nowrap table-striped table-hover" style="width:100%">
                     <thead>
                         <tr>
@@ -71,6 +72,40 @@
                         @endforelse
                     </tbody>
                 </table>
+            </div>
+
+            {{-- Phone: one card per contract --}}
+            <div class="rg-list d-lg-none">
+                @forelse ($contracts as $contract)
+                    <div class="rg-mcard">
+                        <div class="rg-mcard__top">
+                            <span class="rg-mcard__name">
+                                <strong>{{ $contract->tenant->name ?? '—' }}</strong>
+                                <small>{{ $contract->house->name ?? '—' }} &middot; {{ $contract->contractNumber() }}</small>
+                            </span>
+                            @if ($contract->isCurrent())
+                                <span class="badge text-bg-success">Current</span>
+                            @else
+                                <span class="badge text-bg-secondary">Ended</span>
+                            @endif
+                        </div>
+                        <div class="d-flex justify-content-between small">
+                            <span class="text-body-secondary">Start &mdash; end</span>
+                            <span>{{ $contract->start_date->format('j M Y') }} &mdash; {{ optional($contract->end_date)->format('j M Y') ?? '—' }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between small">
+                            <span class="text-body-secondary">Monthly rent</span>
+                            <span class="fw-semibold">{{ formatAmount($contract->monthly_rent) }}</span>
+                        </div>
+                        <div>
+                            <a href="{{ route('contracts.pdf', $contract) }}" class="btn btn-outline-secondary btn-sm" target="_blank">
+                                <i class="bi bi-file-earmark-pdf"></i> PDF
+                            </a>
+                        </div>
+                    </div>
+                @empty
+                    <p class="rg-empty text-muted mb-0">No contracts yet.</p>
+                @endforelse
             </div>
         </div>
     </div>
