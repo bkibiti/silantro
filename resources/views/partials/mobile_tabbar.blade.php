@@ -1,7 +1,7 @@
 {{-- Bottom tab bar, phones only (hidden from 992px up, where the sidebar shows). --}}
 @php
     $user = auth()->user();
-    $moreActive = ['more', 'sms.*', 'payments.index', 'tenants.*', 'houses.*', 'expense.*', 'reports.*', 'reminders.*', 'roles.*', 'users.*', 'configurations.*', 'expense-categories.*', 'change-pass-form'];
+    $moreActive = ['more', 'sms.*', 'payments.index', 'tenants.*', 'houses.*', 'contracts.*', 'expense.*', 'reports.*', 'reminders.*', 'roles.*', 'users.*', 'configurations.*', 'expense-categories.*', 'change-pass-form'];
     $more = ['route' => 'more', 'active' => $moreActive, 'icon' => 'bi-grid', 'iconOn' => 'bi-grid-fill', 'label' => __('More')];
     $home = ['route' => 'home', 'active' => ['home'], 'icon' => 'bi-house', 'iconOn' => 'bi-house-fill', 'label' => __('Home')];
     $houses = $user->can('View Houses')

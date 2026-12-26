@@ -19,23 +19,17 @@
 <body>
     <main class="login">
         <section class="login-brand">
-            <img class="login-brand__logo" src="{{ groupLogoWhiteUrl() }}" alt="{{ groupName() }}" width="240" height="79">
+            <img class="login-brand__logo" src="{{ groupLogoWhiteUrl() }}" alt="{{ groupName() }}" width="240" height="38">
 
-            <div class="login-brand__middle">
-                <span class="login-brand__bar" aria-hidden="true"></span>
-                <h1 class="login-brand__heading">{{ groupName() }}</h1>
-                @if (filled(getSettings('slogan')) && getSettings('slogan') !== 'NA')
-                    <p class="login-brand__tagline">{{ getSettings('slogan') }}</p>
-                @endif
-            </div> 
-
-            <p class="login-brand__address">Dar es Salaam</p>
+            @if (filled(getSettings('slogan')) && getSettings('slogan') !== 'NA')
+                <p class="login-brand__tagline">{{ getSettings('slogan') }}</p>
+            @endif
         </section>
 
         <section class="login-panel">
             <div class="login-form-wrap">
                 <header class="login-header">
-                    <h2 class="login-title">Sign in</h2>
+                    <h1 class="login-title">Sign in</h1>
                     <p class="login-subtitle">Use your username or email to continue.</p>
                 </header>
 
@@ -108,15 +102,10 @@
 
                     <button type="submit" class="login-submit">
                         Sign in
-                        <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M5 12h14"></path>
-                            <path d="M13 6l6 6-6 6"></path>
-                        </svg>
                     </button>
                 </form>
 
                 <footer class="login-footer">
-                    <p class="login-address-mobile">Dar es Salaam</p>
                     <p class="login-copyright">&copy; {{ date('Y') }} {{ groupName() }}</p>
                 </footer>
             </div>

@@ -72,7 +72,7 @@
             <div class="container-fluid">
                 {{-- Phones: logo + name instead of the sidebar toggle (navigation is the bottom tab bar) --}}
                 <a href="{{ route('home') }}" class="ff-mobile-brand d-lg-none">
-                    <img src="{{ asset('images/ff-mark.png') }}" alt="" width="30" height="30">
+                    <img src="{{ asset('images/silantro-mark.png') }}" alt="" width="30" height="30">
                     <span>{{ $businessName }}</span>
                 </a>
                 <ul class="navbar-nav d-none d-lg-flex">
@@ -157,6 +157,7 @@
         <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
             <div class="sidebar-brand">
                 <a href="{{ route('home') }}" class="brand-link masi-brand" title="{{ $businessName }}">
+                    <img src="{{ asset('images/silantro-mark-white.png') }}" alt="" width="32" height="32">
                     <span class="brand-text">{{ $businessName }}</span>
                 </a>
             </div>

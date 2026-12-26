@@ -19,6 +19,7 @@
             ['payments.register', 'bi-table', 'Payments register', ['View Payments']],
             ['houses.index', 'bi-houses', 'Houses', ['View Houses']],
             ['tenants.index', 'bi-people', 'Tenants', ['View Tenants']],
+            ['contracts.index', 'bi-file-earmark-text', 'Contracts', ['View Houses']],
             ['expense.create', 'bi-plus-circle', 'Record expense', ['Add Expenses']],
             ['expense.index', 'bi-wallet2', 'Expense history', ['View Expense Management', 'View Expenses', 'Edit Expenses']],
             ['reports.index', 'bi-file-earmark-bar-graph', 'Reports', ['View Reports']],
@@ -28,6 +29,7 @@
         ],
         'Setup' => [
             ['expense-categories.index', 'bi-folder2', 'Expense categories', ['View Expense Categories']],
+            ['contract-templates.index', 'bi-file-earmark-text', 'Contract templates', ['View Settings']],
             ['reminders.index', 'bi-alarm', 'Reminders', ['View Reminders']],
         ],
         'Users & settings' => [

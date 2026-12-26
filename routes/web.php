@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\ConfigurationsController;
+use App\Http\Controllers\ContractController;
+use App\Http\Controllers\ContractTemplateController;
 use App\Http\Controllers\ExpenseCategoryController;
 use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\HomeController;
@@ -45,6 +47,10 @@ Route::middleware(['auth'])->group(function () {
     Route::post('houses/{house}/renew-contract', [HouseController::class, 'renewContract'])->name('houses.renew-contract')->middleware('can:Manage Houses');
     Route::post('houses/vacate', [HouseController::class, 'vacate'])->name('houses.vacate')->middleware('can:Manage Houses');
 
+    // Contracts
+    Route::get('contracts', [ContractController::class, 'index'])->name('contracts.index')->middleware('can:View Houses');
+    Route::get('contracts/{contract}/pdf', [ContractController::class, 'pdf'])->name('contracts.pdf')->middleware('can:View Houses');
+
     // Payments: register (per-house rent status) + payments history
     Route::get('payments/register', [PaymentsRegisterController::class, 'register'])->name('payments.register')->middleware('can:View Payments');
 
@@ -61,6 +67,12 @@ Route::middleware(['auth'])->group(function () {
     ])
         ->middleware('can:View Expense Categories')
         ->middlewareFor(['store', 'update', 'destroy'], 'can:Manage Expense Categories');
+
+    // Contract templates (wording of the contract PDFs)
+    Route::get('masters/contract-templates', [ContractTemplateController::class, 'index'])->name('contract-templates.index')->middleware('can:View Settings');
+    Route::get('masters/contract-templates/{key}', [ContractTemplateController::class, 'edit'])->name('contract-templates.edit')->middleware('can:View Settings');
+    Route::put('masters/contract-templates/{key}', [ContractTemplateController::class, 'update'])->name('contract-templates.update')->middleware('can:View Settings');
+    Route::put('masters/contract-templates/{key}/preview', [ContractTemplateController::class, 'preview'])->name('contract-templates.preview')->middleware('can:View Settings');
 
     // reminder routes
     Route::resource('reminders', ReminderController::class)

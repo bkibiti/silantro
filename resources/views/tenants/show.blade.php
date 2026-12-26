@@ -64,6 +64,13 @@
                         <div class="small fw-semibold text-uppercase text-body-secondary">Monthly rent</div>
                         <div class="fs-5 fw-bold">TZS {{ formatAmount($house->effectiveMonthlyRent()) }}</div>
                         <div class="small text-body-secondary">Since {{ optional($house->currentContract?->start_date)->format('j M Y') ?? '—' }}</div>
+                        @if ($house->currentContract)
+                            <div class="small">
+                                <a href="{{ route('contracts.pdf', $house->currentContract) }}" target="_blank">
+                                    {{ $house->currentContract->contractNumber() }} <i class="bi bi-file-earmark-pdf"></i>
+                                </a>
+                            </div>
+                        @endif
                     </div>
                     <div class="col-md-3">
                         @if ($house->monthsOverdue() > 0)

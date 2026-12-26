@@ -57,6 +57,9 @@ class SmokeTest extends TestCase
             route('sms.templates'),
             route('sms.send'),
             route('configurations.index'),
+            route('contract-templates.index'),
+            route('contract-templates.edit', 'frame'),
+            route('contract-templates.edit', 'house'),
         ] as $url) {
             $this->get($url)->assertOk();
         }

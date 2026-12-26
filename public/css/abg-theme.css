@@ -1506,6 +1506,7 @@ table.dataTable tbody tr:hover {
     display: flex;
     align-items: center;
     justify-content: center;
+    gap: 10px;
     width: 100%;
     padding: 0;
     margin: 0;
@@ -1513,7 +1514,6 @@ table.dataTable tbody tr:hover {
 
 .app-sidebar .masi-brand .brand-text {
     display: block;
-    width: 100%;
     margin: 0;
     text-align: center;
     font-size: 1.1rem;

@@ -26,7 +26,7 @@
             $row['house']->tenant_id === null => ['vacant', __('Vacant')],
             $row['overdue'] => ['owe', __(':days days overdue', ['days' => abs($row['days'])])],
             $row['days'] === null => ['clear', __('No payment yet')],
-            default => ['clear', __('Paid for :days more days', ['days' => $row['days']])],
+            default => ['clear', __('Due in :days days', ['days' => $row['days']])],
         };
     };
 @endphp

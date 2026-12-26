@@ -1,9 +1,10 @@
 @php
     $tenantsActive = request()->routeIs('tenants.*');
     $housesActive = request()->routeIs('houses.*');
+    $contractsActive = request()->routeIs('contracts.*');
     $expensesActive = request()->routeIs('expense.*');
     $usersActive = request()->routeIs('roles.*', 'users.*');
-    $mastersActive = request()->routeIs('expense-categories.*', 'reminders.*', 'configurations.*');
+    $mastersActive = request()->routeIs('expense-categories.*', 'contract-templates.*', 'reminders.*', 'configurations.*');
     $paymentsActive = request()->routeIs('payments.*') && ! request()->routeIs('payments.register');
     $paymentsRegisterActive = request()->routeIs('payments.register');
 @endphp
@@ -29,6 +30,15 @@
         <a href="{{ route('tenants.index') }}" class="nav-link {{ $tenantsActive ? 'active' : '' }}">
             <i class="nav-icon bi bi-people"></i>
             <p>{{ __('Tenants') }}</p>
+        </a>
+    </li>
+@endcan
+
+@can('View Houses')
+    <li class="nav-item">
+        <a href="{{ route('contracts.index') }}" class="nav-link {{ $contractsActive ? 'active' : '' }}">
+            <i class="nav-icon bi bi-file-earmark-text"></i>
+            <p>{{ __('Contracts') }}</p>
         </a>
     </li>
 @endcan
@@ -117,6 +127,14 @@
                     <a href="{{ route('expense-categories.index') }}" class="nav-link {{ request()->routeIs('expense-categories.*') ? 'active' : '' }}">
                         <i class="nav-icon bi bi-circle"></i>
                         <p>{{ __('Expense Categories') }}</p>
+                    </a>
+                </li>
+            @endcan
+            @can('View Settings')
+                <li class="nav-item">
+                    <a href="{{ route('contract-templates.index') }}" class="nav-link {{ request()->routeIs('contract-templates.*') ? 'active' : '' }}">
+                        <i class="nav-icon bi bi-circle"></i>
+                        <p>{{ __('Contract Templates') }}</p>
                     </a>
                 </li>
             @endcan

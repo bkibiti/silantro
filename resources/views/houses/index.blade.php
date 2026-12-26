@@ -31,6 +31,7 @@
                             <th>Name</th>
                             <th class="text-end">Monthly rent</th>
                             <th>Tenant</th>
+                            <th>Contract #</th>
                             <th>Contract start</th>
                             <th>Rent paid until</th>
                             <th>Status</th>
@@ -45,6 +46,13 @@
                                 <td>
                                     @if ($house->tenant)
                                         <a href="{{ route('tenants.show', $house->tenant) }}">{{ $house->tenant->name }}</a>
+                                    @else
+                                        <span class="text-body-secondary">—</span>
+                                    @endif
+                                </td>
+                                <td>
+                                    @if ($house->currentContract)
+                                        <a href="{{ route('contracts.pdf', $house->currentContract) }}" target="_blank">{{ $house->currentContract->contractNumber() }}</a>
                                     @else
                                         <span class="text-body-secondary">—</span>
                                     @endif
@@ -103,7 +111,7 @@
                                 </td>
                             </tr>
                         @empty
-                            <tr><td colspan="7" class="text-muted p-3">No houses yet.</td></tr>
+                            <tr><td colspan="8" class="text-muted p-3">No houses yet.</td></tr>
                         @endforelse
                     </tbody>
                 </table>

@@ -37,13 +37,13 @@ function groupName(): string
 }
 
 /**
- * Public URL of the group logo: the bundled Family Friends logo, or the one uploaded under Settings if
+ * Public URL of the group logo: the bundled Silantro Houses logo, or the one uploaded under Settings if
  * the bundled file is missing.
  */
 function groupLogoUrl(): ?string
 {
-    if (file_exists(public_path('images/ff-logo.png'))) {
-        return asset('images/ff-logo.png').'?v='.filemtime(public_path('images/ff-logo.png'));
+    if (file_exists(public_path('images/silantro-logo.png'))) {
+        return asset('images/silantro-logo.png').'?v='.filemtime(public_path('images/silantro-logo.png'));
     }
 
     $logo = getSettings('logo');
@@ -56,8 +56,8 @@ function groupLogoUrl(): ?string
  */
 function groupLogoPath(): ?string
 {
-    if (file_exists(public_path('images/ff-logo.png'))) {
-        return public_path('images/ff-logo.png');
+    if (file_exists(public_path('images/silantro-logo.png'))) {
+        return public_path('images/silantro-logo.png');
     }
 
     $logo = getSettings('logo');
@@ -66,11 +66,11 @@ function groupLogoPath(): ?string
 }
 
 /**
- * White version of the Family Friends logo, for dark backgrounds (sidebar, login panel).
+ * White version of the Silantro Houses logo, for dark backgrounds (sidebar, login panel).
  */
 function groupLogoWhiteUrl(): string
 {
-    return asset('images/ff-logo-white.png').'?v='.@filemtime(public_path('images/ff-logo-white.png'));
+    return asset('images/silantro-logo-white.png').'?v='.@filemtime(public_path('images/silantro-logo-white.png'));
 }
 
 /**

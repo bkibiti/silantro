@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
 
 class Contract extends Model
 {
@@ -42,5 +43,23 @@ class Contract extends Model
     public function isCurrent(): bool
     {
         return $this->end_date === null;
+    }
+
+    /** Human-facing identifier for this contract, derived from its id, e.g. "CT-00012". */
+    public function contractNumber(): string
+    {
+        return 'CT-'.str_pad((string) $this->id, 5, '0', STR_PAD_LEFT);
+    }
+
+    /**
+     * Which contract template (see ContractTemplate) this contract is printed with, picked by how
+     * the house's name starts. Null for any other name: it gets the general agreement.
+     */
+    public function templateKey(): ?string
+    {
+        $houseName = Str::lower(trim((string) $this->house?->name));
+
+        return collect(array_keys(ContractTemplate::DEFAULTS))
+            ->first(fn (string $key) => str_starts_with($houseName, $key));
     }
 }
