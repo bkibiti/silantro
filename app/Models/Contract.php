@@ -40,9 +40,10 @@ class Contract extends Model
         return $this->hasMany(Payment::class)->orderBy('paid_on')->orderBy('id');
     }
 
+    /** Whether this contract's own period covers today (or has no end yet). */
     public function isCurrent(): bool
     {
-        return $this->end_date === null;
+        return $this->end_date === null || $this->end_date->greaterThanOrEqualTo(now()->startOfDay());
     }
 
     /** Human-facing identifier for this contract, derived from its id, e.g. "CT-00012". */

@@ -13,8 +13,9 @@ use Illuminate\Support\Facades\Cache;
 /**
  * The automatic SMS, run once a day at the time set on SMS > Reminders (Tanzania time).
  *
- * Every message carries a reference (e.g. "house:123:soon"), and SmsSender never sends the
- * same reference twice, so running this more than once a day is harmless.
+ * Every message carries a reference (e.g. "house:123:soon:2027-02-28"), and SmsSender never
+ * sends the same reference twice, so running this more than once a day is harmless. The due date
+ * is part of it so that the next rent period gets its own reminders.
  */
 class AutoReminders
 {
@@ -113,7 +114,7 @@ class AutoReminders
             ->get();
 
         foreach ($houses as $house) {
-            $this->deliver($key, $house->tenant, "house:{$house->id}:{$tag}", [
+            $this->deliver($key, $house->tenant, "house:{$house->id}:{$tag}:{$dueDate->toDateString()}", [
                 'house' => $house->name,
                 'amount' => formatAmount($house->monthly_rent),
                 'due_date' => $house->rent_paid_until->format('d/m/Y'),

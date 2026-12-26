@@ -115,6 +115,60 @@ class ContractTest extends TestCase
         $this->assertNull($house->tenant_id);
         $this->assertNull($house->rent_paid_until);
         $this->assertNotNull($contract->fresh()->end_date);
-        $this->assertNull($house->currentContract);
+        // The closed contract is kept as a record of the last tenancy, not wiped from view.
+        $this->assertSame($contract->id, $house->currentContract->id);
+    }
+
+    public function test_a_payment_closes_its_contract_at_the_months_it_covers(): void
+    {
+        $tenant = Tenant::factory()->create();
+        $house = House::factory()->create(['tenant_id' => $tenant->id]);
+        $contract = Contract::factory()->create([
+            'house_id' => $house->id,
+            'tenant_id' => $tenant->id,
+            'start_date' => '2026-01-01',
+        ]);
+
+        $this->actingAs($this->staff()->givePermissionTo(Permission::firstOrCreate(['name' => 'Record Payments', 'guard_name' => 'web'])))
+            ->post(route('payments.store'), [
+                'house_id' => $house->id,
+                'amount' => 300000,
+                'months_covered' => 3,
+                'paid_on' => '2026-01-01',
+            ]);
+
+        $house->refresh();
+
+        $this->assertSame('2026-01-01', $contract->fresh()->start_date->toDateString());
+        $this->assertSame('2026-04-01', $contract->fresh()->end_date->toDateString());
+        $this->assertSame($contract->id, $house->currentContract->id);
+    }
+
+    public function test_paying_again_opens_a_new_contract_from_where_the_last_one_ended(): void
+    {
+        $tenant = Tenant::factory()->create();
+        $house = House::factory()->create(['tenant_id' => $tenant->id]);
+        $firstContract = Contract::factory()->create([
+            'house_id' => $house->id,
+            'tenant_id' => $tenant->id,
+            'start_date' => '2026-01-01',
+        ]);
+
+        $staff = $this->staff()->givePermissionTo(Permission::firstOrCreate(['name' => 'Record Payments', 'guard_name' => 'web']));
+        $this->actingAs($staff)->post(route('payments.store'), [
+            'house_id' => $house->id, 'amount' => 300000, 'months_covered' => 3, 'paid_on' => '2026-01-01',
+        ]);
+        $this->actingAs($staff)->post(route('payments.store'), [
+            'house_id' => $house->id, 'amount' => 200000, 'months_covered' => 2, 'paid_on' => '2026-04-01',
+        ]);
+
+        $house->refresh();
+        $secondContract = $house->currentContract;
+
+        $this->assertNotSame($firstContract->id, $secondContract->id);
+        $this->assertSame('2026-04-01', $secondContract->start_date->toDateString());
+        $this->assertSame('2026-06-01', $secondContract->end_date->toDateString());
+        $this->assertSame('2026-04-01', $firstContract->fresh()->end_date->toDateString());
+        $this->assertCount(2, Contract::where('house_id', $house->id)->get());
     }
 }

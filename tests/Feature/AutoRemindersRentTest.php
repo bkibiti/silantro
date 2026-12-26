@@ -77,6 +77,24 @@ class AutoRemindersRentTest extends TestCase
         $this->assertSame(1, SmsMessage::where('tenant_id', $house->tenant_id)->where('type', 'rent_due_today')->count());
     }
 
+    public function test_reminders_are_sent_again_for_the_next_due_date(): void
+    {
+        $today = CarbonImmutable::parse('2026-12-24', AutoReminders::TZ);
+        $house = $this->house($today->toDateString());
+
+        foreach ([$today, $today->addMonth()] as $dueDate) {
+            $house->update(['rent_paid_until' => $dueDate->toDateString()]);
+
+            app(AutoReminders::class)->run($dueDate->subDays(3));
+            app(AutoReminders::class)->run($dueDate);
+            app(AutoReminders::class)->run($dueDate->addDay());
+        }
+
+        foreach (['rent_due_soon', 'rent_due_today', 'rent_overdue'] as $type) {
+            $this->assertSame(2, SmsMessage::where('tenant_id', $house->tenant_id)->where('type', $type)->count(), $type);
+        }
+    }
+
     public function test_a_vacant_house_gets_no_reminders(): void
     {
         $today = CarbonImmutable::parse('2026-12-24', AutoReminders::TZ);

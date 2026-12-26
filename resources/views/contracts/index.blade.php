@@ -12,8 +12,16 @@
 @section("content")
 <div class="col-sm-12">
     <div class="card">
-        <div class="card-header">
-            <h3 class="card-title">Contracts</h3>
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h3 class="card-title mb-0">Contracts</h3>
+            <div class="btn-group">
+                <a href="{{ route('contracts.index', ['status' => 'current']) }}"
+                   class="btn btn-sm {{ $status === 'current' ? 'btn-primary' : 'btn-outline-secondary' }}">Current</a>
+                <a href="{{ route('contracts.index', ['status' => 'ended']) }}"
+                   class="btn btn-sm {{ $status === 'ended' ? 'btn-primary' : 'btn-outline-secondary' }}">Ended</a>
+                <a href="{{ route('contracts.index', ['status' => 'all']) }}"
+                   class="btn btn-sm {{ $status === 'all' ? 'btn-primary' : 'btn-outline-secondary' }}">All</a>
+            </div>
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">

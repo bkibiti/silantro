@@ -43,6 +43,71 @@ class ContractPdfTest extends TestCase
             ->assertSee('Jane Doe');
     }
 
+    public function test_the_pdf_shows_the_period_actually_paid_not_the_move_in_date(): void
+    {
+        $tenant = Tenant::factory()->create();
+        $house = House::factory()->create(['tenant_id' => $tenant->id, 'name' => 'Godown']);
+        Contract::factory()->create([
+            'house_id' => $house->id, 'tenant_id' => $tenant->id, 'start_date' => '2025-01-01',
+        ]);
+
+        $payer = User::factory()->create();
+        $payer->givePermissionTo(Permission::firstOrCreate(['name' => 'Record Payments', 'guard_name' => 'web']));
+        $this->actingAs($payer)->post(route('payments.store'), [
+            'house_id' => $house->id, 'amount' => 300000, 'months_covered' => 3, 'paid_on' => '2025-01-01',
+        ]);
+        $this->actingAs($payer)->post(route('payments.store'), [
+            'house_id' => $house->id, 'amount' => 200000, 'months_covered' => 2, 'paid_on' => '2025-04-01',
+        ]);
+
+        $latestContract = $house->fresh()->currentContract;
+
+        $html = '';
+        View::composer('contracts.pdf', function ($view) use (&$html) {
+            $html = view()->file($view->getPath(), $view->getData())->render();
+        });
+
+        $this->actingAs($this->staff())->get(route('contracts.pdf', $latestContract))
+            ->assertOk()->assertHeader('Content-Type', 'application/pdf');
+
+        // The current period runs 1 Apr - 1 Jun 2025, not from the original 1 Jan 2025 move-in.
+        $this->assertStringContainsString('1 Apr 2025', $html);
+        $this->assertStringContainsString('1 Jun 2025', $html);
+        $this->assertStringNotContainsString('1 Jan 2025', $html);
+    }
+
+    public function test_the_index_hides_ended_contracts_unless_filtered_for(): void
+    {
+        $current = Contract::factory()->create();
+        $ended = Contract::factory()->create(['end_date' => now()->subDay()]);
+
+        $this->actingAs($this->staff())->get(route('contracts.index'))
+            ->assertOk()
+            ->assertSee($current->contractNumber())
+            ->assertDontSee($ended->contractNumber());
+
+        $this->actingAs($this->staff())->get(route('contracts.index', ['status' => 'ended']))
+            ->assertOk()
+            ->assertSee($ended->contractNumber())
+            ->assertDontSee($current->contractNumber());
+
+        $this->actingAs($this->staff())->get(route('contracts.index', ['status' => 'all']))
+            ->assertOk()
+            ->assertSee($current->contractNumber())
+            ->assertSee($ended->contractNumber());
+    }
+
+    public function test_the_index_lists_the_latest_contract_first(): void
+    {
+        $older = Contract::factory()->create(['start_date' => now()->subYear()]);
+        $newer = Contract::factory()->create(['start_date' => now()]);
+
+        $response = $this->actingAs($this->staff())->get(route('contracts.index'))->assertOk();
+
+        $content = $response->getContent();
+        $this->assertTrue(strpos($content, $newer->contractNumber()) < strpos($content, $older->contractNumber()));
+    }
+
     public function test_a_contract_pdf_can_be_downloaded(): void
     {
         $contract = Contract::factory()->create();
